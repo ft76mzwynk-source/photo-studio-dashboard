@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f2433">
+<title>포토 스튜디오 프롬프트 대시보드</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1d2130;--sub:#5d6478;--line:#e2e5ec;--acc:#4f46e5;--acc2:#eef0ff;--ok:#0f8a4b;--okbg:#e7f7ee;--warn:#9a5b00;--warnbg:#fff4e0;--bad:#c0262d;--badbg:#fdecec;--r:14px;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;padding-bottom:calc(170px + var(--sb));-webkit-tap-highlight-color:transparent}
+body.modal-open{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px} /* iOS 확대 방지 */
+button{cursor:pointer;touch-action:manipulation}
+img{display:block;max-width:100%}
+.top{background:#1f2433;color:#fff;padding:calc(10px + var(--st)) calc(14px + var(--sr)) 10px calc(14px + var(--sl))}
+.top .row1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0;flex:1;min-width:200px}
+.top .btn{background:#343a4f;border-color:#4a5170;color:#fff}
+.notice{font-size:12.5px;color:#c9cee0;margin-top:6px}
+#saveState{font-size:12px;color:#9fe3bd}
+#saveState.bad{color:#ffb4b4}
+.tabs{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 var(--sr) 0 var(--sl);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-width:76px;border:0;background:none;padding:13px 12px;font-weight:600;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button .n{font-size:11px;opacity:.6;margin-right:3px}
+.layout{max-width:1320px;margin:0 auto;padding:12px calc(12px + var(--sr)) 12px calc(12px + var(--sl));display:grid;gap:14px}
+@media(min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 440px;align-items:start}#panel{position:sticky;top:60px;max-height:calc(100vh - 72px);overflow:auto}body{padding-bottom:20px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card-h{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:17px;margin:0 0 6px}h3{font-size:15px;margin:4px 0 10px}
+.hint{color:var(--sub);font-size:13px;margin:4px 0 10px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;min-height:42px;font-weight:600}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.danger{color:var(--bad);border-color:#f0c4c6}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row.end{justify-content:flex-end}
+.sp{flex:1}
+.fld{display:block;margin:8px 0}.fld>span{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:#fff;min-height:44px}
+.fld textarea{min-height:70px;resize:vertical}
+.fld textarea.big{min-height:130px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+fieldset.sub{border:1px dashed var(--line);border-radius:12px;padding:6px 12px;margin:10px 0}
+fieldset.sub legend{font-size:12.5px;color:var(--sub);padding:0 4px}
+.tgl{display:flex;gap:10px;align-items:center;padding:10px 0;font-weight:600}
+.tgl input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;min-height:40px;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.chip .ic{margin-right:4px}
+.seg{display:inline-flex;background:#eceef4;border-radius:12px;padding:3px;gap:3px;margin:4px 0 10px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 14px;min-height:40px;font-weight:600;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mlist{display:flex;gap:8px;flex-wrap:wrap}
+.mbtn{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px 6px 6px;min-height:52px}
+.mbtn.on{border-color:var(--acc);background:var(--acc2)}
+.mbtn img,.mbtn .av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#eceef4;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ocard{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.ocard.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,70,229,.2)}
+.othumb{display:block;width:100%;border:0;padding:0;background:none;text-align:left}
+.othumb .im{aspect-ratio:3/4;background:#f0f1f5;display:grid;place-items:center;color:var(--sub);font-size:13px}
+.othumb .im img{width:100%;height:100%;object-fit:contain}
+.othumb .nm{display:block;padding:7px 8px 2px;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.othumb .ct{display:block;padding:0 8px 8px;font-size:12px;color:var(--sub)}
+.ocard .chk{position:absolute;top:6px;left:6px;background:var(--acc);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:3px 8px;display:none}
+.ocard.on .chk{display:block}
+.ocard .oedit{position:absolute;top:6px;right:6px;border:0;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.2);padding:6px 11px;min-height:34px;font-size:13px;font-weight:600}
+.empty{padding:22px;text-align:center;color:var(--sub);border:2px dashed var(--line);border-radius:12px}
+.selbox{display:flex;gap:12px;align-items:flex-start}
+.selbox .ph{width:130px;flex:none;border-radius:10px;overflow:hidden;background:#f0f1f5}
+.selbox .ph img{width:100%;aspect-ratio:3/4;object-fit:contain}
+.selbox .nm{font-weight:700;font-size:16px}
+.shotsel{display:flex;gap:14px;align-items:center}
+.shotsel .ph{width:150px;flex:none;border-radius:12px;overflow:hidden;background:#f0f1f5;border:2px solid var(--acc)}
+.shotsel .ph img{width:100%;aspect-ratio:3/4;object-fit:contain}
+.shotsel .nm{font-size:18px;font-weight:700}
+pre.txt{white-space:pre-wrap;word-break:break-word;background:#f7f8fb;border:1px solid var(--line);border-radius:10px;padding:10px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,"Apple SD Gothic Neo",monospace;margin:6px 0}
+#promptOut{min-height:120px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:6px 0 12px}
+.pbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;min-height:86px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;text-align:center}
+.pbtn .ic{font-size:30px;line-height:1}
+.pbtn.on{border-color:var(--acc);background:var(--acc2);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 12px}
+.step{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;min-height:74px;font-size:12.5px;text-align:center}
+.step b{display:block;font-size:17px}
+.step.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.lbl{font-weight:700;font-size:14px;margin-top:6px}
+.msg{border-radius:10px;padding:9px 11px;font-size:13.5px;margin:6px 0}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.warn{background:var(--warnbg);color:var(--warn)}.msg.bad{background:var(--badbg);color:var(--bad)}.msg.info{background:var(--acc2);color:#3730a3}
+.attach li{margin:4px 0}
+.attach{padding-left:18px;margin:6px 0;font-size:13.5px}
+#copyBar{background:#fff;border-top:1px solid var(--line);padding:10px 12px;z-index:30}
+@media(max-width:979px){#copyBar{position:fixed;left:0;right:0;bottom:0;padding:10px calc(12px + var(--sr)) calc(10px + var(--sb)) calc(12px + var(--sl));box-shadow:0 -4px 16px rgba(0,0,0,.08);max-height:60vh;overflow:auto}}
+@media(min-width:980px){#copyBar{position:sticky;bottom:0;border:1px solid var(--line);border-radius:var(--r);margin-top:8px}}
+.barrow{display:flex;gap:10px;align-items:center}
+#miniSel{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;min-width:0;flex:1;text-align:left}
+#miniSel img,#miniSel .nophoto{width:46px;height:58px;border-radius:8px;object-fit:cover;background:#f0f1f5;flex:none;display:grid;place-items:center;font-size:11px;color:var(--sub)}
+#miniSel .t{min-width:0}#miniSel .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}#miniSel .t small{color:var(--sub);font-size:12px}
+#copyBtn{min-height:52px;padding:10px 18px;font-size:16px;flex:none;min-width:150px}
+#copyBtn.done{background:var(--ok);border-color:var(--ok)}
+#copyNotice:empty{display:none}
+.mback{position:fixed;inset:0;background:rgba(15,18,30,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:calc(10px + var(--st)) 10px calc(10px + var(--sb))}
+.mbox{background:#fff;border-radius:16px;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:600px){.mback{padding:0}.mbox{border-radius:0;height:100%;padding-top:var(--st)}}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mhead h2{margin:0}
+.mhead .x{border:0;background:#eceef4;border-radius:999px;width:40px;height:40px;font-size:18px}
+.mbody{padding:12px 14px;overflow:auto;-webkit-overflow-scrolling:touch;flex:1}
+.mfoot{display:flex;gap:8px;padding:10px 14px calc(10px + var(--sb));border-top:1px solid var(--line);background:#fff}
+.photo-edit{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.photo-edit .pv{width:170px;border-radius:12px;overflow:hidden;background:#f0f1f5;display:grid;place-items:center;aspect-ratio:3/4;color:var(--sub);font-size:13px}
+.photo-edit .pv img{width:100%;height:100%;object-fit:contain}
+.photo-edit .col{display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px}
+.pastezone{border:2px dashed #b9bdf5;border-radius:12px;padding:14px;min-height:60px;color:#4b4fa8;font-size:13.5px;background:#f7f7ff;-webkit-user-select:text;user-select:text}
+.catrow{display:flex;gap:8px;margin:6px 0}
+.catrow input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:42px}
+details.help{font-size:13.5px}
+details.help summary{font-weight:700;cursor:pointer;padding:6px 0}
+details.help li{margin:4px 0}
+.small{font-size:12.5px;color:var(--sub)}
+.manual textarea{width:100%;min-height:120px;font-size:13px;border-radius:10px;border:1px solid var(--line);padding:8px}
+.poseph{position:relative}
+.nclose{float:right;border:0;background:#eceef4;border-radius:999px;min-height:32px;padding:4px 10px;font-size:12.5px;font-weight:600;margin:0 0 4px 6px}
+@media(max-width:600px){.top h1{flex-basis:100%;font-size:16px}.top .btn.sm{min-height:34px;padding:4px 9px;font-size:12.5px}#saveState{flex:1}.notice{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row1">
+    <h1>📸 포토 스튜디오 프롬프트 대시보드</h1>
+    <span id="saveState">불러오는 중…</span>
+    <button class="btn sm" data-act="exportJSON">⬇︎ JSON 내보내기</button>
+    <button class="btn sm" data-act="importJSON">⬆︎ JSON 가져오기</button>
+  </div>
+  <div class="notice">💾 데이터는 <b>이 기기의 이 브라우저에만</b> 저장됩니다. 기기 간 자동 동기화는 <b>없습니다</b> — 다른 기기로 옮기려면 JSON 내보내기 → 가져오기를 사용하세요. 이 도구는 이미지를 생성하지 않고, 프롬프트를 만들어 복사합니다.</div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<div class="layout">
+  <main id="tabContent"></main>
+  <aside id="panel">
+    <section class="card">
+      <div class="card-h"><h2>완성 프롬프트</h2>
+        <div class="seg" id="langSeg"><button data-act="lang" data-val="ko">한국어</button><button data-act="lang" data-val="en">English</button></div>
+      </div>
+      <div id="warns"></div>
+      <pre class="txt" id="promptOut"></pre>
+      <label class="tgl"><input type="checkbox" data-bind="s:negOn" data-rr="1" id="negOn"><span>네거티브 프롬프트 추가 (기본 꺼짐)</span></label>
+      <div id="negBox"></div>
+      <div class="lbl">첨부 사진</div>
+      <ul class="attach" id="attachInfo"></ul>
+      <details class="help"><summary>사용 안내 · 제한 사항</summary>
+        <ul>
+          <li>복사 버튼은 한 번만 누르면 됩니다. 브라우저가 지원하면 <b>선택한 의상 사진 + 프롬프트</b>를 클립보드에 함께 넣습니다. 지원하지 않으면 프롬프트만 복사하고 ‘의상 사진 저장’ 버튼과 첨부 안내를 보여 줍니다.</li>
+          <li>클립보드에 사진과 텍스트가 함께 들어가도, <b>붙여넣는 채팅 앱이 둘 중 하나만 받을 수 있습니다.</b> 붙여넣은 뒤 사진이 안 보이면 ‘의상 사진 저장’으로 저장해서 직접 첨부하세요. 이 페이지는 상대 앱이 무엇을 받았는지 알 수 없습니다.</li>
+          <li>포즈 참조 사진·얼굴 참조 사진은 클립보드에 함께 들어가지 않습니다(한 번에 사진 1장). 필요하면 각각 저장해 첨부하세요.</li>
+          <li>영어 출력은 미리 정해 둔 선택지만 번역됩니다. 직접 입력한 설명은 입력한 그대로 들어갑니다(영어로 적으면 영어로 들어갑니다).</li>
+          <li>데이터는 이 브라우저(IndexedDB)에만 저장됩니다. 브라우저 데이터 삭제, 시크릿 모드, Safari의 장기 미사용 정리로 사라질 수 있으니 JSON으로 자주 백업하세요.</li>
+          <li>사진 클립보드 복사는 보통 https 주소나 PC 브라우저에서 직접 연 파일에서 동작합니다. 아이폰 ‘파일’ 앱 미리보기에서는 스크립트가 동작하지 않을 수 있으니 Safari에서 https 주소로 여는 것을 권장합니다.</li>
+        </ul>
+        <div class="small" id="capInfo"></div>
+      </details>
+    </section>
+    <div id="copyBar">
+      <div id="copyNotice"></div>
+      <div class="barrow">
+        <button id="miniSel" data-act="goOutfit" type="button"></button>
+        <button id="copyBtn" class="btn primary" data-act="copy" type="button">📋 프롬프트 복사</button>
+      </div>
+    </div>
+  </aside>
+</div>
+<div id="modal" hidden></div>
+
+<datalist id="dl-nat"><option value="한국인"><option value="일본인"><option value="중국인"><option value="대만인"><option value="미국인"><option value="영국인"><option value="프랑스인"><option value="이탈리아인"><option value="러시아인"><option value="태국인"><option value="베트남인"></datalist>
+<datalist id="dl-gender"><option value="여성"><option value="남성"></datalist>
+<datalist id="dl-age"><option value="10대 후반"><option value="20대 초반"><option value="20대 중반"><option value="20대 후반"><option value="30대 초반"><option value="30대"><option value="40대"><option value="50대"></datalist>
+<datalist id="dl-body"><option value="슬림"><option value="마른 체형"><option value="보통 체형"><option value="글래머러스"><option value="근육질"><option value="통통한 체형"></datalist>
+
+<script>
+'use strict';
+/* ================= 유틸 ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const opt=(list,k)=>list.find(x=>String(x.k)===String(k));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setP(o,p,v){const ks=p.split('.');let t=o;for(let i=0;i<ks.length-1;i++){if(t[ks[i]]==null)t[ks[i]]={};t=t[ks[i]]}t[ks[ks.length-1]]=v}
+const coarse=()=>window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+
+/* ================= 선택지 (한/영) ================= */
+const N={k:'none',ko:'지정 안 함',en:''};
+const CUSTOM={k:'custom',ko:'✏️ 직접 입력',en:''};
+const O={
+ poseIcons:[
+  {k:'stand',i:'🧍',ko:'바르게 서기',kd:'정면을 향해 바르게 선 자세',en:'standing straight',es:'standing pose'},
+  {k:'contra',i:'💃',ko:'콘트라포스토',kd:'한쪽 다리에 체중을 싣고 선 자세(콘트라포스토)',en:'contrapposto stance with weight on one leg',es:'contrapposto pose'},
+  {k:'walk',i:'🚶',ko:'걷기',kd:'자연스럽게 걷는 동작',en:'walking naturally mid-stride',es:'walking pose'},
+  {k:'chair',i:'🪑',ko:'의자에 앉기',kd:'의자에 앉은 자세',en:'sitting on a chair',es:'seated pose'},
+  {k:'floor',i:'🧘',ko:'바닥에 앉기',kd:'바닥에 편하게 앉은 자세',en:'sitting casually on the floor',es:'floor-sitting pose'},
+  {k:'lean',i:'🧱',ko:'벽에 기대기',kd:'벽에 등이나 어깨를 기댄 자세',en:'leaning against a wall',es:'leaning pose'},
+  {k:'lookback',i:'↩️',ko:'뒤돌아보기',kd:'몸은 비스듬히 돌리고 어깨 너머로 뒤돌아보는 자세',en:'looking back over the shoulder',es:'looking-back pose'},
+  {k:'hip',i:'💁',ko:'한 손 허리에',kd:'한 손을 허리에 얹고 선 자세',en:'standing with one hand on the hip',es:'hand-on-hip pose'},
+  {k:'cross',i:'🙎',ko:'팔짱 끼기',kd:'팔짱을 끼고 선 자세',en:'standing with arms crossed',es:'arms-crossed pose'},
+  {k:'hair',i:'💇',ko:'머리 만지기',kd:'한 손으로 머리카락을 가볍게 만지는 자세',en:'lightly touching the hair with one hand',es:'hair-touch pose'},
+  {k:'armsup',i:'🙆',ko:'양팔 올리기',kd:'양팔을 머리 위로 올린 자세',en:'both arms raised above the head',es:'arms-up pose'},
+  {k:'kneel',i:'🧎',ko:'무릎 꿇기',kd:'한쪽 또는 양쪽 무릎을 꿇은 자세',en:'kneeling',es:'kneeling pose'},
+  {k:'jump',i:'🤸',ko:'점프',kd:'가볍게 점프하는 순간',en:'caught mid-jump',es:'jumping pose'},
+  {k:'turn',i:'🌀',ko:'빙글 돌기',kd:'제자리에서 빙글 도는 동작',en:'twirling in place',es:'twirling pose'}
+ ],
+ dir:[N,{k:'front',ko:'정면',en:'body facing the camera'},{k:'34',ko:'3/4 측면',en:'body in a three-quarter turn'},{k:'side',ko:'측면',en:'body in side profile'},{k:'back',ko:'뒷모습',en:'back to the camera'}],
+ frame:[N,{k:'center',ko:'화면 중앙',en:'subject centered in frame'},{k:'left',ko:'화면 왼쪽 1/3',en:'subject on the left third'},{k:'right',ko:'화면 오른쪽 1/3',en:'subject on the right third'}],
+ expr:[N,{k:'smile',ko:'자연스러운 미소',en:'a natural soft smile'},{k:'laugh',ko:'활짝 웃음',en:'a bright open laugh'},{k:'calm',ko:'차분한 무표정',en:'a calm neutral expression'},{k:'serious',ko:'진지한 표정',en:'a serious expression'},{k:'shy',ko:'수줍은 미소',en:'a shy smile'},{k:'surprised',ko:'놀란 표정',en:'a surprised expression'},{k:'dreamy',ko:'생각에 잠긴 표정',en:'a pensive, dreamy expression'},{k:'confident',ko:'자신감 있는 표정',en:'a confident expression'},{k:'wink',ko:'윙크',en:'winking'},{k:'pout',ko:'입술 살짝 내밀기',en:'a slight pout'},CUSTOM],
+ gaze:[N,{k:'camera',ko:'카메라 응시',en:'looking directly at the camera'},{k:'side',ko:'옆쪽(화면 밖) 응시',en:'looking off to the side'},{k:'down',ko:'아래를 봄',en:'looking down'},{k:'up',ko:'위를 봄',en:'looking up'},{k:'far',ko:'먼 곳 응시',en:'gazing into the distance'},{k:'closed',ko:'눈 감음',en:'eyes closed'}],
+ place:[N,{k:'studio_white',ko:'화이트 스튜디오 (무지 배경)',en:'white seamless studio backdrop'},{k:'studio_gray',ko:'그레이 스튜디오',en:'gray seamless studio backdrop'},{k:'studio_color',ko:'컬러 배경지',en:'solid colored paper backdrop'},{k:'cafe',ko:'카페',en:'a cafe'},{k:'street',ko:'도심 거리',en:'a city street'},{k:'alley',ko:'골목길',en:'a narrow alley'},{k:'park',ko:'공원',en:'a park'},{k:'beach',ko:'해변',en:'a beach'},{k:'forest',ko:'숲',en:'a forest'},{k:'flower',ko:'꽃밭',en:'a flower field'},{k:'bedroom',ko:'침실',en:'a bedroom'},{k:'living',ko:'거실',en:'a living room'},{k:'kitchen',ko:'부엌',en:'a kitchen'},{k:'office',ko:'사무실',en:'an office'},{k:'rooftop',ko:'옥상',en:'a rooftop'},{k:'classroom',ko:'교실',en:'a classroom'},{k:'library',ko:'도서관',en:'a library'},CUSTOM],
+ situation:[N,{k:'morning',ko:'아침 햇살',en:'morning sunlight'},{k:'sunset',ko:'노을',en:'sunset'},{k:'night',ko:'밤 네온사인',en:'night with neon signs'},{k:'rain',ko:'비 오는 날',en:'a rainy day'},{k:'snow',ko:'눈 오는 날',en:'a snowy day'},{k:'coffee',ko:'커피를 마시는 중',en:'drinking coffee'},{k:'reading',ko:'책을 읽는 중',en:'reading a book'},{k:'stroll',ko:'산책 중',en:'taking a stroll'},{k:'cooking',ko:'요리 중',en:'cooking'},{k:'shopping',ko:'쇼핑 중',en:'shopping'},{k:'commute',ko:'출근길',en:'on the way to work'},{k:'party',ko:'파티',en:'at a party'},{k:'shoot',ko:'화보 촬영 중',en:'during a fashion photoshoot'},CUSTOM],
+ range:[
+  {k:'ecu',ko:'익스트림 클로즈업 (얼굴 일부)',en:'extreme close-up (part of the face)',vis:0},
+  {k:'cu',ko:'클로즈업 (얼굴·목)',en:'close-up (face and neck)',vis:0},
+  {k:'bust',ko:'바스트샷 (가슴 위)',en:'bust shot (chest up)',vis:1},
+  {k:'waist',ko:'웨이스트샷 (허리 위)',en:'waist shot (waist up)',vis:2},
+  {k:'knee',ko:'니샷 (무릎 위)',en:'knee shot (knees up)',vis:3},
+  {k:'full',ko:'풀샷 (머리부터 발끝까지)',en:'full-body shot (head to toe)',vis:4},
+  {k:'wide',ko:'와이드 풀샷 (전신 + 주변 환경)',en:'wide full-body shot (whole body with surroundings)',vis:4}],
+ ratio:['1:1','4:5','3:4','2:3','9:16','4:3','3:2','16:9'].map(r=>({k:r,ko:r,en:r})),
+ angle:[{k:'eye',ko:'아이레벨',en:'eye-level angle'},{k:'high',ko:'하이앵글 (살짝 위에서)',en:'slightly high angle'},{k:'low',ko:'로우앵글 (살짝 아래에서)',en:'slightly low angle'},{k:'top',ko:'버드아이 (바로 위에서)',en:"overhead bird's-eye view"},{k:'dutch',ko:'더치앵글 (기울임)',en:'dutch angle (tilted)'}],
+ distance:[N,{k:'near',ko:'근거리 (약 1m)',en:'close camera distance (about 1 m)'},{k:'mid',ko:'중거리 (약 2–3m)',en:'medium camera distance (about 2–3 m)'},{k:'far',ko:'원거리 (5m 이상)',en:'long camera distance (5 m or more)'}],
+ lens:[N,{k:'24',ko:'24mm 광각',en:'24mm wide-angle lens'},{k:'35',ko:'35mm',en:'35mm lens'},{k:'50',ko:'50mm 표준',en:'50mm standard lens'},{k:'85',ko:'85mm 인물',en:'85mm portrait lens'},{k:'135',ko:'135mm 망원',en:'135mm telephoto lens'}],
+ persp:[N,{k:'natural',ko:'자연스러운 원근 (왜곡 없음)',en:'natural perspective, no distortion'},{k:'strong',ko:'강한 원근 (광각 과장)',en:'exaggerated wide-angle perspective'},{k:'compressed',ko:'압축된 원근 (망원)',en:'compressed telephoto perspective'}],
+ dof:[N,{k:'shallow',ko:'얕은 심도 (배경 흐림, f/1.8)',en:'shallow depth of field, blurred background (f/1.8)'},{k:'medium',ko:'중간 심도 (f/4)',en:'moderate depth of field (f/4)'},{k:'deep',ko:'깊은 심도 (전체 선명, f/8)',en:'deep depth of field, everything sharp (f/8)'}],
+ light:[N,{k:'window',ko:'창가 자연광',en:'soft natural window light'},{k:'softbox',ko:'소프트박스 정면광',en:'soft frontal softbox light'},{k:'rembrandt',ko:'렘브란트 조명',en:'Rembrandt lighting'},{k:'back',ko:'역광 (림라이트)',en:'backlight with rim light'},{k:'golden',ko:'골든아워 햇빛',en:'golden hour sunlight'},{k:'overcast',ko:'흐린 날 확산광',en:'diffused overcast daylight'},{k:'ring',ko:'링라이트',en:'ring light'},{k:'neon',ko:'컬러 네온 조명',en:'colored neon lighting'},{k:'flash',ko:'하드 플래시',en:'direct hard flash'}],
+ style:[
+  {k:'1',ko:'실사 사진',es:'photorealistic photo',en:'photorealistic photograph, real camera photo'},
+  {k:'2',ko:'실사에 가까운 반실사',es:'near-photoreal semi-realistic render',en:'near-photorealistic semi-realistic render with lifelike skin and fabric'},
+  {k:'3',ko:'반실사 일러스트',es:'semi-realistic illustration',en:'semi-realistic digital painting'},
+  {k:'4',ko:'반실사 애니메이션',es:'semi-realistic anime style',en:'semi-realistic anime-style illustration'},
+  {k:'5',ko:'입체(3D) 애니메이션',es:'3D animation style',en:'stylized 3D animated film style (CG character)'}]
+};
+const FIELDS=[
+ ['color','색','Color','예: 블라우스 흰색, 앞치마 연하늘색, 가슴 리본 검정'],
+ ['material','소재','Material','예: 블라우스 면 포플린(광택 없음), 앞치마 얇은 면'],
+ ['layer','레이어','Layers','예: 1) 흰 블라우스 2) 그 위 검정 원피스 3) 맨 위 흰 앞치마 — 각각 별개의 옷'],
+ ['length','길이','Length','예: 원피스 무릎 위 5cm, 앞치마 원피스보다 3cm 짧음, 소매 손목까지'],
+ ['neckline','넥라인','Neckline','예: 둥근 피터팬 칼라(흰색)'],
+ ['strap','끈','Straps','예: 앞치마 어깨끈 2개(양 어깨, 등 뒤에서 X자로 교차)'],
+ ['closure','여밈','Closures','예: 블라우스 앞 중앙 단추 5개, 앞치마 허리 뒤 리본 묶음 1개'],
+ ['deco','장식','Embellishments','예: 칼라 가장자리 흰 레이스, 가슴 중앙 검정 리본 1개'],
+ ['shoes','신발','Shoes','예: 검정 메리제인 구두(발등 끈 1개), 흰 무릎 양말'],
+ ['acc','액세서리','Accessories','예: 흰 레이스 머리띠 1개(정수리), 손목 커프스 2개(양 손목)']
+];
+const DICT={'한국인':'Korean','일본인':'Japanese','중국인':'Chinese','대만인':'Taiwanese','미국인':'American','영국인':'British','프랑스인':'French','이탈리아인':'Italian','러시아인':'Russian','태국인':'Thai','베트남인':'Vietnamese','여성':'woman','남성':'man','10대 후반':'late teens','20대 초반':'early 20s','20대 중반':'mid 20s','20대 후반':'late 20s','30대 초반':'early 30s','30대':'30s','40대':'40s','50대':'50s','슬림':'slim','마른 체형':'slender build','보통 체형':'average build','글래머러스':'curvy','근육질':'athletic, muscular build','통통한 체형':'plump build'};
+const CLS={mannequin:'마네킹',worn:'인물 착용'};
+const TABS=[['model','모델'],['outfit','의상'],['pose','포즈·구도'],['expr','표정'],['bg','배경'],['shot','촬영']];
+
+/* ================= 상태 ================= */
+function newModel(name){return {id:uid(),name:name||'새 모델',gender:'',nationality:'',age:'',hair:'',skin:'',bodyOverall:'',bodyUpper:'',bodyWaist:'',bodyLegs:'',height:'',features:'',faceRef:false,facePhotoId:null,nameInPrompt:false}}
+function defaultState(){
+ const m=newModel('모델 1');
+ return {v:1,tab:'model',models:[m],selModel:m.id,
+  cats:{mannequin:['원피스','상의','하의','세트','아우터','유니폼·코스튬'],worn:['데일리','오피스','드레스','유니폼·코스튬','스트리트','홈웨어']},
+  outfits:[],selOutfit:null,extraShoes:'',extraAcc:'',
+  poses:[],pose:{mode:'icon',icon:'stand',personId:null,text:'',dir:'none',hands:'',feet:'',frame:'none'},
+  expr:'none',exprCustom:'',gaze:'none',
+  place:'studio_white',placeCustom:'',situation:'none',situationCustom:'',
+  shot:{range:'full',ratio:'4:5',angle:'eye',distance:'none',lens:'none',persp:'none',dof:'none',light:'none',style:'1'},
+  lang:'ko',negOn:false,negText:'',copyWithImage:true,
+  ui:{outfitCls:'mannequin',outfitCat:'all'}};
+}
+function normalize(s){
+ const d=defaultState(); if(!s||typeof s!=='object')return d;
+ const r=Object.assign(d,s);
+ r.shot=Object.assign(defaultState().shot,s.shot||{});
+ r.pose=Object.assign(defaultState().pose,s.pose||{});
+ r.ui=Object.assign(defaultState().ui,s.ui||{});
+ r.cats=Object.assign(defaultState().cats,s.cats||{});
+ if(!Array.isArray(r.models)||!r.models.length){const m=newModel('모델 1');r.models=[m];r.selModel=m.id}
+ r.models=r.models.map(m=>Object.assign(newModel(),m));
+ r.outfits=(Array.isArray(r.outfits)?r.outfits:[]).map(o=>Object.assign({id:uid(),cls:'mannequin',cat:'',name:'',desc:'',fields:{},photoId:null},o,{fields:Object.assign({},o.fields||{})}));
+ r.poses=Array.isArray(r.poses)?r.poses:[];
+ return r;
+}
+let state=defaultState();
+const IMG=new Map();   // id -> dataURL
+const URLS=new Map();  // id -> blob URL (표시용)
+const PNG=new Map();   // id -> Promise<Blob>
+const PNGB=new Map();  // id -> Blob (완료된 것)
+let draft=null, modal=null, pendingImport=null;
+let copyState={kind:'idle',text:''};
+
+/* ================= 저장소 (IndexedDB) ================= */
+const DB={db:null,
+ open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('IndexedDB 없음'));const r=indexedDB.open('photo-studio-dashboard',1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv');if(!db.objectStoreNames.contains('img'))db.createObjectStore('img')};r.onsuccess=()=>{DB.db=r.result;res()};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})},
+ tx(store,mode,fn){return new Promise((res,rej)=>{const t=DB.db.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
+ get(st,k){return DB.tx(st,'readonly',s=>s.get(k))},
+ put(st,k,v){return DB.tx(st,'readwrite',s=>s.put(v,k))},
+ del(st,k){return DB.tx(st,'readwrite',s=>s.delete(k))},
+ clear(st){return DB.tx(st,'readwrite',s=>s.clear())},
+ all(st){return new Promise((res,rej)=>{const out=[];const t=DB.db.transaction(st,'readonly');const r=t.objectStore(st).openCursor();r.onsuccess=()=>{const c=r.result;if(c){out.push([c.key,c.value]);c.continue()}};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
+};
+let saveTimer=null;
+function setSaveState(txt,bad){const el=$('#saveState');el.textContent=txt;el.classList.toggle('bad',!!bad)}
+function persist(){
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(async()=>{
+  if(!DB.db){setSaveState('⚠️ 저장 불가 — JSON으로 백업하세요',true);return}
+  try{await DB.put('kv','state',clone(state));const t=new Date();setSaveState('✓ 이 브라우저에 저장됨 '+t.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))}
+  catch(e){console.warn(e);setSaveState('⚠️ 저장 실패: '+(e&&e.name||e),true)}
+ },300);
+}
+function putImg(id,data){IMG.set(id,data);dropDerived(id);if(DB.db)DB.put('img',id,data).catch(e=>{console.warn(e);alert('사진을 저장하지 못했습니다(저장 공간 부족일 수 있음). JSON으로 백업해 주세요.')})}
+function delImg(id){if(!id)return;IMG.delete(id);dropDerived(id);if(DB.db)DB.del('img',id).catch(()=>{})}
+function dropDerived(id){if(URLS.has(id)){URL.revokeObjectURL(URLS.get(id));URLS.delete(id)}PNG.delete(id);PNGB.delete(id)}
+
+/* ================= 이미지 처리 ================= */
+function dataURLtoBlob(d){const [h,b]=d.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg';const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
+function imgURL(id){if(!id||!IMG.has(id))return null;if(!URLS.has(id)){try{URLS.set(id,URL.createObjectURL(dataURLtoBlob(IMG.get(id))))}catch(e){return IMG.get(id)}}return URLS.get(id)}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('이미지를 읽을 수 없습니다'));i.src=src})}
+async function blobToDataURL(blob,max=1600){
+ const u=URL.createObjectURL(blob);
+ try{const im=await loadImg(u);let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);return c.toDataURL('image/jpeg',0.9)}
+ finally{URL.revokeObjectURL(u)}
+}
+function pickImage(cb){
+ const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';document.body.appendChild(inp);
+ inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;try{cb(await blobToDataURL(f))}catch(e){alert('사진을 읽지 못했습니다. JPG/PNG 사진으로 다시 시도해 주세요.')}});
+ inp.click();
+}
+function getPng(id){
+ if(PNG.has(id))return PNG.get(id);
+ const p=(async()=>{const im=await loadImg(imgURL(id));const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
+  const b=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('PNG 변환 실패')),'image/png'));PNGB.set(id,b);return b})();
+ p.catch(()=>PNG.delete(id));PNG.set(id,p);return p;
+}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function safeName(s){return (String(s||'photo').replace(/[\\/:*?"<>|]+/g,'_').trim()||'photo').slice(0,60)}
+function savePhoto(id,base){
+ const d=IMG.get(id);if(!d){alert('저장할 사진이 없습니다.');return}
+ const blob=dataURLtoBlob(d);const name=safeName(base)+(blob.type==='image/png'?'.png':'.jpg');
+ let file=null;try{file=new File([blob],name,{type:blob.type})}catch(e){}
+ if(file&&coarse()&&navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}}catch(e){}}
+ download(blob,name);
+}
+
+/* ================= 현재 선택 ================= */
+const curModel=()=>state.models.find(m=>m.id===state.selModel)||state.models[0]||null;
+const curOutfit=()=>state.outfits.find(o=>o.id===state.selOutfit)||null;
+const curPoseRef=()=>state.poses.find(p=>p.id===state.pose.personId)||null;
+
+/* ================= 프롬프트 생성 ================= */
+function outfitBody(lang,o){
+ const en=lang==='en',t=(a,b)=>en?b:a;const L=[];const P=state.pose;
+ if(o){
+  const has=!!(o.photoId&&IMG.has(o.photoId));
+  L.push(t('의상명','Outfit name')+": '"+(o.name||t('이름 없음','untitled'))+"'");
+  L.push('- '+(has?t('첨부한 의상 사진과 아래 설명이 옷의 유일한 기준입니다.','The attached outfit photo and the description below are the only reference for the clothing.'):t('아래 설명이 옷의 유일한 기준입니다.','The description below is the only reference for the clothing.')));
+  if(has&&o.cls==='mannequin')L.push('- '+t('의상 사진은 마네킹 착용 사진입니다. 마네킹은 그리지 말고 같은 옷을 모델이 입은 모습으로 표현합니다.','The outfit photo shows the clothes on a mannequin; do not draw the mannequin — show the exact same clothes worn by the model.'));
+  if(has&&o.cls==='worn')L.push('- '+t('의상 사진 속 인물의 얼굴·헤어·체형·자세는 가져오지 않고 옷만 참고합니다.','Use only the clothing from the outfit photo; do not copy that person\'s face, hair, body or pose.'));
+  if(P.mode==='person'&&curPoseRef())L.push('- '+t('포즈 참조 사진에 있는 옷·신발은 가져오지 않습니다.','Do not take any clothing or shoes from the pose reference photo.'));
+  L.push('- '+t('따로 입는 옷(예: 블라우스와 앞치마)은 각각 별개의 옷으로 유지하고 하나의 원피스로 합치지 않습니다.','Keep separately worn garments (e.g. a blouse and an apron) as separate pieces; do not merge them into a single dress.'));
+  L.push('- '+t('사진이나 설명에 없는 디테일(장식, 무늬, 로고, 추가 액세서리 등)은 만들지 않습니다. 색·개수·위치는 적힌 그대로 유지합니다.','Do not add any detail that is not visible in the photo or written below (no extra trims, patterns, logos or accessories). Keep colors, counts and positions exactly as written.'));
+  const desc=(o.desc||'').replace(/\s+$/,'').replace(/^\s*\n/,'');
+  if(desc.trim())L.push(t('전체 설명:','Full description:')+'\n'+desc);
+  for(const [k,ko,enl] of FIELDS){const v=(o.fields&&o.fields[k]||'').replace(/\s+$/,'');if(v.trim())L.push((en?enl:ko)+': '+v.replace(/^\s+/,''))}
+ }
+ if((state.extraShoes||'').trim())L.push(t('추가 지정 신발','Additional shoes')+': '+state.extraShoes.trim());
+ if((state.extraAcc||'').trim())L.push(t('추가 지정 장신구·액세서리','Additional jewelry/accessories')+': '+state.extraAcc.trim());
+ return L.join('\n');
+}
+function buildPrompt(lang){
+ const en=lang==='en',t=(a,b)=>en?b:a;
+ const lab=o=>o?(en?o.en:o.ko):'';
+ const shortL=o=>lab(o).replace(/\s*\([^)]*\)/g,'').trim();
+ const tr=v=>{v=(v||'').trim();return en&&DICT[v]?DICT[v]:v};
+ const m=curModel(),o=curOutfit(),sh=state.shot,P=state.pose;
+ const range=opt(O.range,sh.range);const vis=range?range.vis:4;
+ const S=[];
+ // 모델
+ const whoP=m?[tr(m.nationality),tr(m.age),tr(m.gender)].filter(Boolean):[];
+ const who=(whoP.join(' ')+' '+t('모델','model')).trim();
+ // 포즈
+ let poseDesc='',poseShort='';const pr=curPoseRef();
+ if(P.mode==='icon'){const pi=opt(O.poseIcons,P.icon);if(pi){poseDesc=en?pi.en:pi.kd;poseShort=en?pi.es:pi.ko+' 포즈'}}
+ else if(P.mode==='person'&&pr){poseDesc=t('첨부한 포즈 참조 사진의 자세를 그대로 따름 — 몸 방향·팔·다리 위치만 참고하고, 그 사진 속 옷·신발·헤어·얼굴·배경은 가져오지 않음','Follow the posture in the attached pose reference photo — use it only for body direction and arm/leg positions; do not take clothing, shoes, hair, face or background from it');if((pr.note||'').trim())poseDesc+='; '+t('포즈 메모','Pose note')+': '+pr.note.trim();poseShort=t('포즈 참조 사진의 자세','pose from the reference photo')}
+ else if(P.mode==='text'&&(P.text||'').trim()){poseDesc=P.text.trim();poseShort=t('지정 포즈','custom pose')}
+ // 환경
+ const place=state.place==='custom'?(state.placeCustom||'').trim():lab(opt(O.place,state.place));
+ const placeS=state.place==='custom'?place:shortL(opt(O.place,state.place));
+ const sit=state.situation==='custom'?(state.situationCustom||'').trim():lab(opt(O.situation,state.situation));
+ const expr=state.expr==='custom'?(state.exprCustom||'').trim():lab(opt(O.expr,state.expr));
+ const style=opt(O.style,sh.style);
+ // [요약]
+ const sum=[who];
+ if(o)sum.push(en?'wearing the "'+(o.name||'untitled')+'" outfit':"'"+(o.name||'이름 없음')+"' 의상 착용");
+ if(poseShort)sum.push(poseShort);
+ if(placeS)sum.push(en?'at '+placeS:placeS);
+ if(sit)sum.push(sit);
+ if(range)sum.push(shortL(range));
+ if(style)sum.push(en?style.es:style.ko);
+ S.push([t('요약','Summary'),sum.join(', ')]);
+ // [외모]
+ const ap=[];
+ if(m){
+  if(m.nameInPrompt&&(m.name||'').trim())ap.push(t('이름','Name')+': '+m.name.trim());
+  if(whoP.length)ap.push(whoP.join(' '));
+  if((m.hair||'').trim())ap.push(t('헤어','Hair')+': '+tr(m.hair));
+  if((m.skin||'').trim())ap.push(t('피부','Skin')+': '+tr(m.skin));
+  if((m.features||'').trim())ap.push(t('얼굴·외형 특징','Features')+': '+m.features.trim());
+  if(vis>=1&&(m.bodyOverall||'').trim())ap.push(t('체형','Body type')+': '+tr(m.bodyOverall));
+  if(vis>=1&&(m.bodyUpper||'').trim())ap.push(t('상체','Upper body')+': '+tr(m.bodyUpper));
+  if(vis>=2&&(m.bodyWaist||'').trim())ap.push(t('허리·골반','Waist/hips')+': '+tr(m.bodyWaist));
+  if(vis>=3&&(m.bodyLegs||'').trim())ap.push(t('다리','Legs')+': '+tr(m.bodyLegs));
+  if(vis>=4&&(m.height||'').trim())ap.push(t('키','Height')+': '+tr(m.height));
+  if(m.faceRef&&m.facePhotoId&&IMG.has(m.facePhotoId))ap.push(t('얼굴: 첨부한 대표 얼굴 사진과 같은 얼굴 (얼굴 생김새만 참고)','Face: same face as the attached face reference photo (facial features only)'));
+ }
+ S.push([t('외모','Appearance'),ap.join('; ')]);
+ // [의상·액세서리]
+ S.push([t('의상·액세서리','Outfit & Accessories'),outfitBody(lang,o)]);
+ // [포즈]
+ const po=[];if(poseDesc)po.push(poseDesc);
+ const dir=opt(O.dir,P.dir);if(dir&&dir.k!=='none')po.push(lab(dir));
+ if((P.hands||'').trim())po.push(t('손','Hands')+': '+P.hands.trim());
+ if((P.feet||'').trim())po.push(t('발','Feet')+': '+P.feet.trim());
+ const gz=opt(O.gaze,state.gaze);if(gz&&gz.k!=='none')po.push(t('시선: ','Gaze: ')+lab(gz));
+ if(expr)po.push(t('표정: ','Expression: ')+expr);
+ S.push([t('포즈','Pose'),po.join('; ')]);
+ // [환경]
+ const env=[];if(place)env.push(t('장소: ','Location: ')+place);if(sit)env.push(t('상황: ','Situation: ')+sit);
+ S.push([t('환경','Environment'),env.join('; ')]);
+ // [구도]
+ const cp=[];if(range)cp.push(lab(range));cp.push(t('비율 ','aspect ratio ')+sh.ratio);const an=opt(O.angle,sh.angle);if(an)cp.push(lab(an));const fr=opt(O.frame,P.frame);if(fr&&fr.k!=='none')cp.push(lab(fr));
+ S.push([t('구도','Composition'),cp.join('; ')]);
+ // [카메라·조명]
+ const cam=[];for(const [k,list] of [['distance',O.distance],['lens',O.lens],['persp',O.persp],['dof',O.dof],['light',O.light]]){const x=opt(list,sh[k]);if(x&&x.k!=='none')cam.push((k==='light'?t('조명: ','Lighting: '):'')+lab(x))}
+ S.push([t('카메라·조명','Camera & Lighting'),cam.join('; ')]);
+ // [이미지 스타일]
+ S.push([t('이미지 스타일','Image Style'),style?lab(style):'']);
+ let out=S.filter(s=>s[1]&&s[1].trim()).map(s=>'['+s[0]+'] '+s[1]).join('\n\n');
+ if(state.negOn&&(state.negText||'').trim())out+='\n\n['+t('네거티브','Negative')+'] '+state.negText.trim();
+ return out;
+}
+
+/* ================= 렌더링 ================= */
+function chipRow(key,list,cur){return '<div class="chips">'+list.map(x=>'<button type="button" class="chip '+(String(cur)===String(x.k)?'on':'')+'" data-act="pick" data-key="'+key+'" data-val="'+esc(x.k)+'">'+esc(x.ko)+'</button>').join('')+'</div>'}
+function fld(bind,label,val,ph,extra){return '<label class="fld"><span>'+label+'</span><input type="text" data-bind="'+bind+'" value="'+esc(val)+'" placeholder="'+esc(ph||'')+'" '+(extra||'')+'></label>'}
+function area(bind,label,val,ph,cls){return '<label class="fld"><span>'+label+'</span><textarea class="'+(cls||'')+'" data-bind="'+bind+'" placeholder="'+esc(ph||'')+'">'+esc(val)+'</textarea></label>'}
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l],i)=>'<button type="button" class="'+(state.tab===k?'on':'')+'" data-act="tab" data-tab="'+k+'"><span class="n">'+(i+1)+'</span>'+l+'</button>').join('')}
+
+function tabModel(){
+ const m=curModel();
+ let h='<section class="card"><div class="card-h"><h2>모델</h2><button class="btn" data-act="addModel" type="button">+ 새 모델</button></div><p class="hint">선택한 모델의 외형이 [외모]에 들어갑니다. 입력 내용은 이 브라우저에 자동 저장됩니다.</p><div class="mlist">';
+ for(const x of state.models){const u=x.faceRef?imgURL(x.facePhotoId):null;h+='<button type="button" class="mbtn '+(x.id===state.selModel?'on':'')+'" data-act="selModel" data-id="'+x.id+'">'+(u?'<img src="'+u+'" alt="">':'<span class="av">👤</span>')+'<span>'+esc(x.name||'이름 없음')+'</span></button>'}
+ h+='</div></section>';
+ if(!m)return h;
+ h+='<section class="card"><h3>모델 정보 수정 — <span id="mTitle">'+esc(m.name||'이름 없음')+'</span></h3><div class="fgrid">'+
+  fld('m:name','이름',m.name,'예: 하나')+fld('m:gender','성별 (선택)',m.gender,'예: 여성','list="dl-gender"')+fld('m:nationality','국적',m.nationality,'예: 한국인','list="dl-nat"')+fld('m:age','연령',m.age,'예: 20대 초반','list="dl-age"')+'</div>'+
+  fld('m:hair','헤어',m.hair,'예: 어깨 길이 흑발 스트레이트, 일자 앞머리')+fld('m:skin','피부',m.skin,'예: 밝은 웜톤 피부')+
+  '<fieldset class="sub"><legend>체형 — 촬영 범위에 보이는 부분만 프롬프트에 들어갑니다</legend>'+
+  fld('m:bodyOverall','전체 체형 (바스트샷부터)',m.bodyOverall,'예: 슬림','list="dl-body"')+fld('m:bodyUpper','상체·어깨·팔 (바스트샷부터)',m.bodyUpper,'예: 좁은 어깨, 가는 팔')+fld('m:bodyWaist','허리·골반 (웨이스트샷부터)',m.bodyWaist,'예: 잘록한 허리')+fld('m:bodyLegs','다리 (니샷부터)',m.bodyLegs,'예: 길고 곧은 다리')+fld('m:height','키 (풀샷·와이드)',m.height,'예: 168cm')+'</fieldset>'+
+  fld('m:features','기타 얼굴·외형 특징 (선택)',m.features,'예: 내추럴 메이크업, 왼쪽 눈 밑 작은 점')+
+  '<label class="tgl"><input type="checkbox" data-bind="m:nameInPrompt" '+(m.nameInPrompt?'checked':'')+'><span>프롬프트에 모델 이름 넣기</span></label>'+
+  '<label class="tgl"><input type="checkbox" id="faceRef" data-bind="m:faceRef" data-rr="1" '+(m.faceRef?'checked':'')+'><span>대표 얼굴 참조 사용 (기본 OFF)</span></label>';
+ if(m.faceRef){const u=imgURL(m.facePhotoId);
+  h+='<div class="selbox"><div class="ph">'+(u?'<img src="'+u+'" alt="얼굴 사진">':'<div class="empty" style="aspect-ratio:3/4;display:grid;place-items:center">사진 없음</div>')+'</div><div><p class="hint">켜면 [외모]에 ‘첨부한 대표 얼굴 사진과 같은 얼굴’ 문구가 들어갑니다. 얼굴 사진은 클립보드에 함께 들어가지 않으니 채팅에 직접 첨부해야 합니다.</p><div class="row"><button type="button" class="btn" data-act="pickFace">📷 얼굴 사진 '+(u?'변경':'선택')+'</button>'+(u?'<button type="button" class="btn" data-act="saveFace">얼굴 사진 저장</button><button type="button" class="btn danger" data-act="delFace">사진 삭제</button>':'')+'</div></div></div>'}
+ h+='<div class="row end"><button type="button" class="btn" data-act="dupModel">복제</button><button type="button" class="btn danger" data-act="delModel">이 모델 삭제</button></div></section>';
+ return h;
+}
+function catsOf(cls){const list=state.cats[cls]||[];const extra=[...new Set(state.outfits.filter(o=>o.cls===cls&&o.cat&&!list.includes(o.cat)).map(o=>o.cat))];const unc=state.outfits.some(o=>o.cls===cls&&!o.cat);return {list,extra,unc}}
+function tabOutfit(){
+ const u=state.ui,cls=u.outfitCls;const {list,extra,unc}=catsOf(cls);
+ let h='<section class="card"><div class="card-h"><h2>의상</h2><div class="row" style="margin:0"><button type="button" class="btn primary" data-act="addOutfit">+ 의상 추가</button><button type="button" class="btn" data-act="editCats">카테고리 편집</button></div></div>'+
+ '<p class="hint">썸네일을 누르면 촬영에 쓸 의상으로 선택됩니다. 이 화면에서 사진을 붙여넣으면(Ctrl/⌘+V) 새 의상으로 추가됩니다.</p>'+
+ '<div class="seg">'+Object.entries(CLS).map(([k,l])=>'<button type="button" class="'+(cls===k?'on':'')+'" data-act="outfitCls" data-val="'+k+'">'+l+' ('+state.outfits.filter(o=>o.cls===k).length+')</button>').join('')+'</div>'+
+ '<div class="chips">'+['all',...list,...extra,...(unc?['__unc']:[])].map(c=>'<button type="button" class="chip '+(u.outfitCat===c?'on':'')+'" data-act="outfitCat" data-val="'+esc(c)+'">'+(c==='all'?'전체':c==='__unc'?'미분류':esc(c))+'</button>').join('')+'</div>';
+ const items=state.outfits.filter(o=>o.cls===cls&&(u.outfitCat==='all'||(u.outfitCat==='__unc'?!o.cat:o.cat===u.outfitCat)));
+ if(!items.length)h+='<div class="empty">아직 의상이 없습니다. ‘+ 의상 추가’를 누르거나 사진을 붙여넣으세요.</div>';
+ else{h+='<div class="grid">';for(const o of items){const src=imgURL(o.photoId);h+='<div class="ocard '+(o.id===state.selOutfit?'on':'')+'"><button type="button" class="othumb" data-act="selOutfit" data-id="'+o.id+'"><div class="im">'+(src?'<img src="'+src+'" alt="" loading="lazy">':'사진 없음')+'</div><span class="nm">'+esc(o.name||'이름 없음')+'</span><span class="ct">'+esc(o.cat||'미분류')+'</span></button><span class="chk">✓ 선택됨</span><button type="button" class="oedit" data-act="editOutfit" data-id="'+o.id+'">수정</button></div>'}h+='</div>'}
+ h+='</section>';
+ const o=curOutfit();
+ h+='<section class="card"><h3>선택한 의상</h3>';
+ if(o){const src=imgURL(o.photoId);h+='<div class="selbox"><div class="ph">'+(src?'<img src="'+src+'" alt="">':'<div class="empty">사진 없음</div>')+'</div><div style="min-width:0;flex:1"><div class="nm">'+esc(o.name||'이름 없음')+'</div><div class="small">'+CLS[o.cls]+' · '+esc(o.cat||'미분류')+'</div><div class="row"><button type="button" class="btn sm" data-act="editOutfit" data-id="'+o.id+'">수정</button>'+(src?'<button type="button" class="btn sm" data-act="saveOutfitPhoto">의상 사진 저장</button>':'')+'<button type="button" class="btn sm" data-act="unselOutfit">선택 해제</button></div></div></div><div class="lbl">프롬프트에 그대로 들어가는 의상 내용</div><pre class="txt" id="outfitPreview">'+esc(outfitBody(state.lang,o))+'</pre>'}
+ else h+='<div class="empty">선택한 의상이 없습니다. 위 썸네일을 눌러 선택하세요.</div>';
+ h+='<fieldset class="sub"><legend>이번 촬영에 추가로 지정 (선택)</legend>'+fld('s:extraShoes','추가 신발',state.extraShoes,'의상에 없는 신발을 지정할 때만')+fld('s:extraAcc','추가 장신구·액세서리',state.extraAcc,'예: 은색 작은 귀걸이 2개(양쪽 귀)')+'</fieldset>'+
+ '<label class="tgl"><input type="checkbox" data-bind="s:copyWithImage" '+(state.copyWithImage?'checked':'')+'><span>복사할 때 의상 사진도 함께 넣기 (브라우저가 지원할 때)</span></label><p class="hint">붙여넣는 채팅이 사진+텍스트 동시 붙여넣기를 지원하지 않아 텍스트가 빠진다면 이 옵션을 끄고, 사진은 따로 첨부하세요.</p></section>';
+ return h;
+}
+function tabPose(){
+ const P=state.pose;
+ let h='<section class="card"><h2>포즈</h2><div class="seg">'+[['icon','아이콘'],['person','인물 사진'],['text','텍스트']].map(([k,l])=>'<button type="button" class="'+(P.mode===k?'on':'')+'" data-act="pick" data-key="pose.mode" data-val="'+k+'">'+l+'</button>').join('')+'</div>';
+ if(P.mode==='icon'){h+='<div class="pgrid">'+O.poseIcons.map(x=>'<button type="button" class="pbtn '+(P.icon===x.k?'on':'')+'" data-act="pick" data-key="pose.icon" data-val="'+x.k+'"><span class="ic">'+x.i+'</span>'+esc(x.ko)+'</button>').join('')+'</div>'}
+ else if(P.mode==='person'){
+  h+='<p class="hint">포즈 사진은 <b>자세의 기준</b>으로만 씁니다. 프롬프트에 ‘포즈 사진의 옷·신발·헤어·얼굴·배경은 가져오지 않음’이 들어갑니다. 이 화면에서 사진을 붙여넣어도 추가됩니다.</p><div class="row"><button type="button" class="btn primary" data-act="addPose">+ 포즈 사진 추가</button></div>';
+  if(!state.poses.length)h+='<div class="empty">포즈 참조 사진이 없습니다.</div>';
+  else{h+='<div class="grid">'+state.poses.map(p=>'<div class="ocard '+(p.id===P.personId?'on':'')+'"><button type="button" class="othumb" data-act="selPose" data-id="'+p.id+'"><div class="im">'+(imgURL(p.photoId)?'<img src="'+imgURL(p.photoId)+'" alt="">':'사진 없음')+'</div><span class="nm">'+esc(p.note||'메모 없음')+'</span></button><span class="chk">✓ 선택됨</span><button type="button" class="oedit" data-act="delPose" data-id="'+p.id+'">삭제</button></div>').join('')+'</div>'}
+  const pr=curPoseRef();
+  if(pr)h+=fld('p:note','선택한 포즈 사진 메모 (자세를 글로도 적으면 더 정확)',pr.note,'예: 오른손은 턱 아래, 왼발을 앞으로 반 걸음')+'<div class="row"><button type="button" class="btn sm" data-act="savePosePhoto">포즈 사진 저장</button></div>';
+ } else h+=area('s:pose.text','포즈 직접 입력',P.text,'예: 의자 등받이에 한 팔을 걸치고 비스듬히 앉아 다리를 꼰 자세','big');
+ h+='</section><section class="card"><h3>세부 자세</h3><div class="lbl">몸 방향</div>'+chipRow('pose.dir',O.dir,P.dir)+
+  fld('s:pose.hands','손 위치 (선택)',P.hands,'예: 오른손은 앞치마 주머니에, 왼손은 옆으로 자연스럽게')+fld('s:pose.feet','발 위치 (선택)',P.feet,'예: 왼발을 앞으로 반 걸음, 발끝은 카메라 쪽')+
+  '</section><section class="card"><h3>구도 — 화면 속 인물 위치</h3>'+chipRow('pose.frame',O.frame,P.frame)+'<p class="hint">촬영 범위·비율·앵글은 ‘촬영’ 탭에서 고릅니다.</p></section>';
+ return h;
+}
+function tabExpr(){
+ let h='<section class="card"><h2>표정</h2><p class="hint">‘지정 안 함’이면 프롬프트에 표정을 넣지 않습니다.</p>'+chipRow('expr',O.expr,state.expr);
+ if(state.expr==='custom')h+=fld('s:exprCustom','표정 직접 입력',state.exprCustom,'예: 입꼬리만 살짝 올린 은은한 미소');
+ h+='</section><section class="card"><h3>시선</h3>'+chipRow('gaze',O.gaze,state.gaze)+'</section>';
+ return h;
+}
+function tabBg(){
+ let h='<section class="card"><h2>배경 (장소)</h2>'+chipRow('place',O.place,state.place);
+ if(state.place==='custom')h+=fld('s:placeCustom','장소 직접 입력',state.placeCustom,'예: 유럽풍 벽돌 건물 앞 계단');
+ h+='</section><section class="card"><h2>상황</h2><p class="hint">배경과 별개로 고릅니다. ‘지정 안 함’이면 넣지 않습니다.</p>'+chipRow('situation',O.situation,state.situation);
+ if(state.situation==='custom')h+=fld('s:situationCustom','상황 직접 입력',state.situationCustom,'예: 꽃다발을 받고 놀란 순간');
+ return h+'</section>';
+}
+function tabShot(){
+ const sh=state.shot,o=curOutfit();
+ let h='<section class="card"><h3>촬영할 의상</h3>';
+ if(o){const src=imgURL(o.photoId);h+='<div class="shotsel"><div class="ph">'+(src?'<img src="'+src+'" alt="">':'<div class="empty">사진 없음</div>')+'</div><div><div class="nm">'+esc(o.name||'이름 없음')+'</div><div class="small">'+CLS[o.cls]+' · '+esc(o.cat||'미분류')+'</div><div class="row"><button type="button" class="btn sm" data-act="goOutfit">의상 바꾸기</button></div></div></div>'}
+ else h+='<div class="empty">의상이 선택되지 않았습니다. <button type="button" class="btn sm" data-act="goOutfit">의상 고르기</button></div>';
+ h+='</section><section class="card"><h2>촬영</h2>'+
+  '<div class="lbl">구도 (촬영 범위)</div>'+chipRow('shot.range',O.range,sh.range)+
+  '<div class="lbl">비율</div>'+chipRow('shot.ratio',O.ratio,sh.ratio)+
+  '<div class="lbl">앵글</div>'+chipRow('shot.angle',O.angle,sh.angle)+
+  '<div class="lbl">카메라 거리</div>'+chipRow('shot.distance',O.distance,sh.distance)+
+  '<div class="lbl">렌즈</div>'+chipRow('shot.lens',O.lens,sh.lens)+
+  '<div class="lbl">원근</div>'+chipRow('shot.persp',O.persp,sh.persp)+
+  '<div class="lbl">심도</div>'+chipRow('shot.dof',O.dof,sh.dof)+
+  '<div class="lbl">조명·광원</div>'+chipRow('shot.light',O.light,sh.light)+
+  '<div class="lbl">이미지 스타일 (5단계: 실사 → 입체 애니메이션)</div><div class="steps">'+O.style.map(s=>'<button type="button" class="step '+(sh.style===s.k?'on':'')+'" data-act="pick" data-key="shot.style" data-val="'+s.k+'"><b>'+s.k+'</b>'+esc(s.ko)+'</button>').join('')+'</div></section>';
+ return h;
+}
+function renderTab(){
+ const f={model:tabModel,outfit:tabOutfit,pose:tabPose,expr:tabExpr,bg:tabBg,shot:tabShot}[state.tab]||tabModel;
+ $('#tabContent').innerHTML=f();
+}
+function canWriteImage(){try{return !!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)&&(typeof ClipboardItem.supports!=='function'||ClipboardItem.supports('image/png'))}catch(e){return false}}
+let lastPrompt='';
+function updatePrompt(){
+ const text=buildPrompt(state.lang);
+ $('#promptOut').textContent=text;
+ if(text!==lastPrompt&&copyState.kind!=='idle'&&copyState.text!==text){copyState={kind:'idle',text:''};renderCopyNotice()}
+ lastPrompt=text;
+ const pv=$('#outfitPreview');if(pv)pv.textContent=outfitBody(state.lang,curOutfit());
+ [...document.querySelectorAll('#langSeg button')].forEach(b=>b.classList.toggle('on',b.dataset.val===state.lang));
+ $('#negOn').checked=!!state.negOn;
+ const nb=$('#negBox');
+ if(state.negOn){if(!nb.firstChild)nb.innerHTML=area('s:negText','네거티브 프롬프트',state.negText,'예: 흐릿함, 손가락 기형')}else nb.innerHTML='';
+ // 경고
+ const W=[];const o=curOutfit(),m=curModel(),P=state.pose;
+ if(!o)W.push(['warn','의상이 선택되지 않았습니다. ‘의상’ 탭에서 썸네일을 고르세요.']);
+ else if(!o.photoId)W.push(['info','선택한 의상에 사진이 없습니다. 설명만으로 프롬프트를 만듭니다.']);
+ if(o&&!((o.desc||'').trim())&&!FIELDS.some(f=>(o.fields[f[0]]||'').trim()))W.push(['warn','의상 설명이 비어 있습니다. 사진에서 확인한 색·소재·개수·위치를 적으면 더 정확해집니다.']);
+ if(m&&m.faceRef&&!(m.facePhotoId&&IMG.has(m.facePhotoId)))W.push(['warn','대표 얼굴 참조가 켜져 있지만 얼굴 사진이 없어 프롬프트에 넣지 않았습니다.']);
+ if(P.mode==='person'&&!curPoseRef())W.push(['warn','인물 포즈가 선택되었지만 포즈 사진이 선택되지 않았습니다.']);
+ if(P.mode==='text'&&!(P.text||'').trim())W.push(['warn','텍스트 포즈가 비어 있습니다.']);
+ $('#warns').innerHTML=W.map(([k,t])=>'<div class="msg '+k+'">'+esc(t)+'</div>').join('');
+ // 첨부 안내
+ const A=[];
+ if(o&&o.photoId)A.push('<li><b>의상 사진</b> — '+(state.copyWithImage&&canWriteImage()?'복사 버튼을 누르면 프롬프트와 함께 클립보드에 넣기를 시도합니다.':'자동으로 함께 복사되지 않습니다. 복사 후 ‘의상 사진 저장’으로 저장해 채팅에 첨부하세요.')+'</li>');
+ if(P.mode==='person'&&curPoseRef())A.push('<li><b>포즈 참조 사진</b> — 채팅에 직접 첨부하세요. <button type="button" class="btn sm" data-act="savePosePhoto">포즈 사진 저장</button></li>');
+ if(m&&m.faceRef&&m.facePhotoId&&IMG.has(m.facePhotoId))A.push('<li><b>얼굴 참조 사진</b> — 채팅에 직접 첨부하세요. <button type="button" class="btn sm" data-act="saveFace">얼굴 사진 저장</button></li>');
+ $('#attachInfo').innerHTML=A.join('')||'<li>첨부할 사진 없음</li>';
+ // 하단 선택 표시
+ const src=o?imgURL(o.photoId):null;
+ $('#miniSel').innerHTML=(src?'<img src="'+src+'" alt="">':'<span class="nophoto">'+(o?'사진 없음':'의상<br>미선택')+'</span>')+'<span class="t"><b>'+esc(o?(o.name||'이름 없음'):'의상 미선택')+'</b><small>'+esc((m?m.name:'')+' · '+(state.lang==='en'?'English':'한국어'))+'</small></span>';
+ if(o&&o.photoId&&!PNG.has(o.photoId))getPng(o.photoId).catch(()=>{});
+}
+function renderCopyNotice(){
+ const el=$('#copyNotice'),b=$('#copyBtn');const k=copyState.kind;
+ b.classList.toggle('done',k==='img'||k==='text');
+ b.textContent=(k==='img'||k==='text')?'✓ 복사 완료':'📋 프롬프트 복사';
+ const o=curOutfit();const hasPhoto=!!(o&&o.photoId&&IMG.has(o.photoId));
+ let h='';
+ if(k==='img')h='<div class="msg ok">✓ 복사 완료 — <b>의상 사진 + 프롬프트</b>를 클립보드에 함께 넣었습니다. 채팅에 붙여넣은 뒤 사진이 안 보이면 사진을 저장해 직접 첨부하세요. <button type="button" class="btn sm" data-act="saveOutfitPhoto">의상 사진 저장</button></div>';
+ else if(k==='text'){h='<div class="msg ok">✓ 복사 완료 — <b>프롬프트(텍스트)만</b> 복사했습니다. 의상 사진은 클립보드에 들어가지 않았습니다.</div>';
+  if(hasPhoto)h+='<div class="msg warn">📎 <b>채팅에 사진도 첨부해 주세요.</b> '+esc(copyState.why||'')+' <div class="row"><button type="button" class="btn primary sm" data-act="saveOutfitPhoto">⬇︎ 의상 사진 저장</button></div></div>'}
+ else if(k==='fail')h='<div class="msg bad">복사하지 못했습니다. 아래 텍스트를 길게 눌러(또는 Ctrl/⌘+C) 직접 복사하세요.</div><div class="manual"><textarea readonly id="manualCopy">'+esc(copyState.text)+'</textarea></div>'+(hasPhoto?'<div class="msg warn">📎 채팅에 사진도 첨부해 주세요. <button type="button" class="btn sm" data-act="saveOutfitPhoto">⬇︎ 의상 사진 저장</button></div>':'');
+ if(h)h='<button type="button" class="nclose" data-act="dismissNotice">닫기 ✕</button>'+h;
+ el.innerHTML=h;
+ const mc=$('#manualCopy');if(mc){mc.focus();mc.select()}
+}
+function renderAll(){renderTabs();renderTab();updatePrompt();renderCopyNotice()}
+
+/* ================= 복사 ================= */
+function execCopy(text){
+ const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);
+ ta.focus();ta.select();try{ta.setSelectionRange(0,text.length)}catch(e){}
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}
+ ta.remove();return ok;
+}
+let copyTimer=null;
+async function doCopy(){
+ const text=buildPrompt(state.lang);
+ const o=curOutfit();const pid=o&&o.photoId&&IMG.has(o.photoId)?o.photoId:null;
+ let kind='',why='';
+ if(pid&&state.copyWithImage&&canWriteImage()){
+  try{
+   const png=PNGB.get(pid)||getPng(pid); // Safari: write()는 사용자 동작 안에서 바로 호출해야 하므로 Promise를 그대로 넘김
+   const item=new ClipboardItem({'image/png':png,'text/plain':new Blob([text],{type:'text/plain'})});
+   await navigator.clipboard.write([item]);
+   kind='img';
+  }catch(e){console.warn('이미지+텍스트 복사 실패',e);why='이 브라우저/환경에서 사진 클립보드 복사가 거부되었습니다('+(e&&e.name||'오류')+').'}
+ } else if(pid){why=!state.copyWithImage?'사진 함께 넣기 옵션이 꺼져 있습니다.':'이 브라우저는 사진+텍스트 동시 복사를 지원하지 않습니다.'}
+ if(!kind){
+  let ok=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true}}catch(e){console.warn('writeText 실패',e)}
+  if(!ok)ok=execCopy(text);
+  kind=ok?'text':'fail';
+ }
+ copyState={kind,text,why};
+ renderCopyNotice();
+ clearTimeout(copyTimer);
+ if(kind!=='fail')copyTimer=setTimeout(()=>{const b=$('#copyBtn');b.textContent='📋 다시 복사';b.classList.remove('done')},4000);
+}
+
+/* ================= 모달 ================= */
+function openModal(m){modal=m;renderModal();document.body.classList.add('modal-open')}
+function closeModal(){modal=null;draft=null;const el=$('#modal');el.innerHTML='';el.hidden=true;document.body.classList.remove('modal-open')}
+function renderModal(){
+ const el=$('#modal');if(!modal){el.hidden=true;return}el.hidden=false;
+ let head='',body='',foot='';
+ if(modal.type==='outfit'){
+  const d=draft;const cats=[...(state.cats[d.cls]||[])];if(d.cat&&!cats.includes(d.cat))cats.push(d.cat);
+  head=d.isNew?'의상 추가':'의상 수정';
+  body='<div class="photo-edit"><div class="pv">'+(d.photo?'<img src="'+d.photo+'" alt="의상 사진">':'사진 없음')+'</div><div class="col">'+
+   '<button type="button" class="btn primary" data-act="dPhoto">📷 사진 선택·촬영</button>'+
+   '<button type="button" class="btn" data-act="dPasteRead">📋 클립보드 사진 가져오기</button>'+
+   '<div class="pastezone" contenteditable="true" data-paste="draft" aria-label="붙여넣기 영역">여기를 탭(길게 누르기)하거나 클릭한 뒤 붙여넣기 · Ctrl/⌘+V</div>'+
+   (d.photo?'<button type="button" class="btn danger sm" data-act="dClearPhoto">사진 제거</button>':'')+'</div></div>'+
+   '<div class="fgrid"><label class="fld"><span>분류</span><select data-bind="d:cls" data-rr="1">'+Object.entries(CLS).map(([k,l])=>'<option value="'+k+'" '+(d.cls===k?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+   '<label class="fld"><span>카테고리</span><select data-bind="d:cat"><option value="">미분류</option>'+cats.map(c=>'<option '+(d.cat===c?'selected':'')+' value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label></div>'+
+   fld('d:name','의상 이름',d.name,'예: 흰 블라우스 + 검정 원피스 + 흰 앞치마')+
+   area('d:desc','전체 설명 (축약 없이 그대로 프롬프트에 들어갑니다)',d.desc,'사진에서 확인한 의상 전체를 자세히 적으세요. 따로 입는 옷은 각각 적어 주세요.','big')+
+   '<p class="hint">사진에서 확인한 것만 적으세요. 개수와 위치를 함께 적으면 정확해집니다. <b>빈 항목은 프롬프트에 넣지 않습니다.</b></p>'+
+   FIELDS.map(([k,ko,,ph])=>area('d:fields.'+k,ko,d.fields[k]||'',ph)).join('');
+  foot=(d.isNew?'':'<button type="button" class="btn danger" data-act="dDelete">삭제</button>')+'<span class="sp"></span><button type="button" class="btn" data-act="mClose">취소</button><button type="button" class="btn primary" data-act="dSave">저장</button>';
+ } else if(modal.type==='cats'){
+  head='카테고리 편집';
+  body='<p class="hint">이름을 바꾸면 해당 카테고리의 의상도 함께 바뀝니다. 삭제하면 그 의상들은 ‘미분류’가 됩니다.</p>'+Object.entries(CLS).map(([cls,l])=>'<h3>'+l+'</h3>'+(state.cats[cls]||[]).map((c,i)=>'<div class="catrow"><input type="text" value="'+esc(c)+'" data-catcls="'+cls+'" data-idx="'+i+'"><button type="button" class="btn danger sm" data-act="catDel" data-cls="'+cls+'" data-idx="'+i+'">삭제</button></div>').join('')+'<div class="catrow"><input type="text" id="newcat-'+cls+'" placeholder="새 카테고리 이름"><button type="button" class="btn sm" data-act="catAdd" data-cls="'+cls+'">추가</button></div>').join('');
+  foot='<span class="sp"></span><button type="button" class="btn primary" data-act="mClose">완료</button>';
+ } else if(modal.type==='import'){
+  const s=pendingImport.state;
+  head='JSON 가져오기';
+  body='<p>가져올 데이터: 모델 '+(s.models||[]).length+'명, 의상 '+(s.outfits||[]).length+'개, 포즈 사진 '+(s.poses||[]).length+'개, 사진 '+Object.keys(pendingImport.images||{}).length+'장'+(pendingImport.exportedAt?' (내보낸 시각: '+esc(new Date(pendingImport.exportedAt).toLocaleString('ko-KR'))+')':'')+'</p><ul><li><b>합치기</b>: 지금 데이터는 유지하고 가져온 모델·의상·포즈를 추가합니다(같은 항목은 가져온 내용으로 갱신).</li><li><b>교체</b>: 지금 데이터를 모두 지우고 가져온 데이터로 바꿉니다.</li></ul>';
+  foot='<button type="button" class="btn" data-act="mClose">취소</button><span class="sp"></span><button type="button" class="btn" data-act="importMerge">합치기</button><button type="button" class="btn danger" data-act="importReplace">교체</button>';
+ }
+ el.innerHTML='<div class="mback"><div class="mbox" role="dialog" aria-modal="true"><div class="mhead"><h2>'+head+'</h2><button type="button" class="x" data-act="mClose" aria-label="닫기">✕</button></div><div class="mbody">'+body+'</div><div class="mfoot">'+foot+'</div></div></div>';
+}
+function openOutfitEditor(o,photo){
+ if(o)draft={isNew:false,id:o.id,cls:o.cls,cat:o.cat||'',name:o.name||'',desc:o.desc||'',fields:Object.assign({},o.fields),photo:o.photoId?IMG.get(o.photoId)||null:null};
+ else{const cls=state.ui.outfitCls;const c=state.ui.outfitCat;draft={isNew:true,id:uid(),cls,cat:(c!=='all'&&c!=='__unc')?c:'',name:'',desc:'',fields:{},photo:photo||null}}
+ openModal({type:'outfit'});
+}
+
+/* ================= 동작 ================= */
+const A={
+ tab:t=>{state.tab=t.dataset.tab;persist();renderAll();window.scrollTo({top:0})},
+ pick:t=>{setP(state,t.dataset.key,t.dataset.val);persist();renderTab();updatePrompt()},
+ lang:t=>{state.lang=t.dataset.val;persist();updatePrompt()},
+ selModel:t=>{state.selModel=t.dataset.id;persist();renderTab();updatePrompt()},
+ addModel:()=>{const m=newModel('모델 '+(state.models.length+1));state.models.push(m);state.selModel=m.id;persist();renderTab();updatePrompt()},
+ dupModel:()=>{const m=curModel();if(!m)return;const c=Object.assign(clone(m),{id:uid(),name:m.name+' 복사'});if(c.facePhotoId&&IMG.has(c.facePhotoId)){const nid=uid();putImg(nid,IMG.get(c.facePhotoId));c.facePhotoId=nid}state.models.push(c);state.selModel=c.id;persist();renderTab();updatePrompt()},
+ delModel:()=>{const m=curModel();if(!m)return;if(state.models.length<=1){alert('모델은 최소 1명이 필요합니다.');return}if(!confirm('‘'+(m.name||'이름 없음')+'’ 모델을 삭제할까요?'))return;delImg(m.facePhotoId);state.models=state.models.filter(x=>x.id!==m.id);state.selModel=state.models[0].id;persist();renderTab();updatePrompt()},
+ pickFace:()=>pickImage(d=>{const m=curModel();if(!m)return;delImg(m.facePhotoId);const id=uid();putImg(id,d);m.facePhotoId=id;persist();renderTab();updatePrompt()}),
+ delFace:()=>{const m=curModel();if(!m)return;delImg(m.facePhotoId);m.facePhotoId=null;persist();renderTab();updatePrompt()},
+ saveFace:()=>{const m=curModel();if(m&&m.facePhotoId)savePhoto(m.facePhotoId,(m.name||'모델')+'_얼굴참조')},
+ outfitCls:t=>{state.ui.outfitCls=t.dataset.val;state.ui.outfitCat='all';persist();renderTab()},
+ outfitCat:t=>{state.ui.outfitCat=t.dataset.val;persist();renderTab()},
+ addOutfit:()=>openOutfitEditor(null),
+ editOutfit:t=>{const o=state.outfits.find(x=>x.id===t.dataset.id);if(o)openOutfitEditor(o)},
+ selOutfit:t=>{state.selOutfit=t.dataset.id;persist();renderTab();updatePrompt()},
+ unselOutfit:()=>{state.selOutfit=null;persist();renderTab();updatePrompt()},
+ goOutfit:()=>{state.tab='outfit';const o=curOutfit();if(o)state.ui.outfitCls=o.cls;persist();renderAll();window.scrollTo({top:0})},
+ saveOutfitPhoto:()=>{const o=curOutfit();if(o&&o.photoId)savePhoto(o.photoId,o.name||'의상')},
+ editCats:()=>openModal({type:'cats'}),
+ mClose:()=>{closeModal();renderAll()},
+ dPhoto:()=>pickImage(d=>{if(!draft)return;draft.photo=d;renderModal()}),
+ dPasteRead:async()=>{try{if(!navigator.clipboard||!navigator.clipboard.read)throw new Error('미지원');const items=await navigator.clipboard.read();for(const it of items){const ty=it.types.find(x=>x.startsWith('image/'));if(ty){const b=await it.getType(ty);draft.photo=await blobToDataURL(b);renderModal();return}}alert('클립보드에 사진이 없습니다.')}catch(e){alert('이 브라우저에서는 클립보드 사진을 바로 읽을 수 없습니다. 붙여넣기 영역을 누르고 붙여넣거나, ‘사진 선택’을 사용하세요.')}},
+ dClearPhoto:()=>{if(draft){draft.photo=null;renderModal()}},
+ dSave:()=>{
+  const d=draft;if(!d)return;
+  let o=state.outfits.find(x=>x.id===d.id);
+  if(!o){o={id:d.id,photoId:null,createdAt:Date.now()};state.outfits.push(o)}
+  if(d.photo){if(!o.photoId||IMG.get(o.photoId)!==d.photo){if(o.photoId)delImg(o.photoId);o.photoId=uid();putImg(o.photoId,d.photo)}}
+  else if(o.photoId){delImg(o.photoId);o.photoId=null}
+  const fields={};for(const [k] of FIELDS)if((d.fields[k]||'').trim())fields[k]=d.fields[k];
+  Object.assign(o,{cls:d.cls,cat:d.cat,name:(d.name||'').trim()||('의상 '+state.outfits.length),desc:d.desc||'',fields,updatedAt:Date.now()});
+  if(d.isNew){state.selOutfit=o.id}
+  state.ui.outfitCls=o.cls;if(state.ui.outfitCat!=='all'&&state.ui.outfitCat!==o.cat)state.ui.outfitCat='all';
+  persist();closeModal();renderAll();
+ },
+ dDelete:()=>{const d=draft;if(!d)return;if(!confirm('이 의상을 삭제할까요?'))return;const o=state.outfits.find(x=>x.id===d.id);if(o)delImg(o.photoId);state.outfits=state.outfits.filter(x=>x.id!==d.id);if(state.selOutfit===d.id)state.selOutfit=null;persist();closeModal();renderAll()},
+ catAdd:t=>{const cls=t.dataset.cls;const inp=$('#newcat-'+cls);const v=(inp.value||'').trim();if(!v)return;if(state.cats[cls].includes(v)){alert('이미 있는 카테고리입니다.');return}state.cats[cls].push(v);persist();renderModal()},
+ catDel:t=>{const cls=t.dataset.cls,i=+t.dataset.idx;const c=state.cats[cls][i];const n=state.outfits.filter(o=>o.cls===cls&&o.cat===c).length;if(!confirm('‘'+c+'’ 카테고리를 삭제할까요?'+(n?' 의상 '+n+'개는 미분류가 됩니다.':'')))return;state.cats[cls].splice(i,1);state.outfits.forEach(o=>{if(o.cls===cls&&o.cat===c)o.cat=''});if(state.ui.outfitCat===c)state.ui.outfitCat='all';persist();renderModal()},
+ addPose:()=>pickImage(addPoseData),
+ selPose:t=>{state.pose.personId=t.dataset.id;persist();renderTab();updatePrompt()},
+ delPose:t=>{if(!confirm('이 포즈 사진을 삭제할까요?'))return;const p=state.poses.find(x=>x.id===t.dataset.id);if(p)delImg(p.photoId);state.poses=state.poses.filter(x=>x.id!==t.dataset.id);if(state.pose.personId===t.dataset.id)state.pose.personId=null;persist();renderTab();updatePrompt()},
+ savePosePhoto:()=>{const p=curPoseRef();if(p)savePhoto(p.photoId,'포즈참조_'+(p.note||'').slice(0,20))},
+ copy:()=>doCopy(),
+ dismissNotice:()=>{$('#copyNotice').innerHTML=''},
+ exportJSON:()=>{
+  const used=new Set();state.outfits.forEach(o=>o.photoId&&used.add(o.photoId));state.poses.forEach(p=>p.photoId&&used.add(p.photoId));state.models.forEach(m=>m.facePhotoId&&used.add(m.facePhotoId));
+  const images={};for(const id of used)if(IMG.has(id))images[id]=IMG.get(id);
+  const data={app:'photo-studio-dashboard',version:1,exportedAt:new Date().toISOString(),state:clone(state),images};
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  download(new Blob([JSON.stringify(data)],{type:'application/json'}),'photo-studio-backup-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json');
+ },
+ importJSON:()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.style.display='none';document.body.appendChild(inp);inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;try{const data=JSON.parse(await f.text());if(!data||data.app!=='photo-studio-dashboard'||!data.state)throw new Error('형식');pendingImport=data;openModal({type:'import'})}catch(e){alert('가져올 수 없는 파일입니다. 이 도구에서 내보낸 JSON인지 확인해 주세요.')}});inp.click()},
+ importMerge:()=>{const data=pendingImport;if(!data)return;const s=normalize(data.state);
+  for(const [id,v] of Object.entries(data.images||{}))if(typeof v==='string'&&v.startsWith('data:image/'))putImg(id,v);
+  const mergeArr=(cur,inc)=>{for(const x of inc){const i=cur.findIndex(y=>y.id===x.id);if(i>=0)cur[i]=x;else cur.push(x)}};
+  mergeArr(state.models,s.models);mergeArr(state.outfits,s.outfits);mergeArr(state.poses,s.poses);
+  for(const cls of Object.keys(CLS)){for(const c of (s.cats[cls]||[]))if(!state.cats[cls].includes(c))state.cats[cls].push(c)}
+  pendingImport=null;persist();closeModal();renderAll();alert('합치기 완료');},
+ importReplace:async()=>{const data=pendingImport;if(!data)return;if(!confirm('현재 데이터를 모두 지우고 교체할까요?'))return;
+  for(const id of [...IMG.keys()])dropDerived(id);IMG.clear();if(DB.db){try{await DB.clear('img')}catch(e){}}
+  for(const [id,v] of Object.entries(data.images||{}))if(typeof v==='string'&&v.startsWith('data:image/'))putImg(id,v);
+  state=normalize(data.state);pendingImport=null;persist();closeModal();renderAll();alert('교체 완료');}
+};
+function addPoseData(d){const id=uid(),pid=uid();putImg(pid,d);state.poses.push({id,photoId:pid,note:''});state.pose.personId=id;state.pose.mode='person';persist();renderTab();updatePrompt()}
+
+/* ================= 이벤트 ================= */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=A[t.dataset.act];if(f){e.preventDefault();f(t,e)}});
+function bindTarget(b){const i=b.indexOf(':');const ns=b.slice(0,i),path=b.slice(i+1);const obj=ns==='s'?state:ns==='m'?curModel():ns==='d'?draft:ns==='p'?curPoseRef():null;return [obj,path,ns]}
+function onField(e){
+ const el=e.target;
+ if(el.dataset&&el.dataset.catcls!==undefined){if(e.type!=='change')return;const cls=el.dataset.catcls,i=+el.dataset.idx;const old=state.cats[cls][i];const v=el.value.trim();if(!v||(v!==old&&state.cats[cls].includes(v))){alert(!v?'이름을 입력하세요.':'이미 있는 카테고리입니다.');el.value=old;return}state.cats[cls][i]=v;state.outfits.forEach(o=>{if(o.cls===cls&&o.cat===old)o.cat=v});if(state.ui.outfitCat===old)state.ui.outfitCat=v;persist();return}
+ const b=el.dataset&&el.dataset.bind;if(!b)return;
+ const [obj,path,ns]=bindTarget(b);if(!obj)return;
+ const v=el.type==='checkbox'?el.checked:el.value;setP(obj,path,v);
+ if(ns==='d'){if(e.type==='change'&&el.dataset.rr){if(path==='cls'&&!(state.cats[draft.cls]||[]).includes(draft.cat))draft.cat='';renderModal()}return}
+ persist();updatePrompt();
+ if(ns==='m'&&path==='name'){const nm=v||'이름 없음';const a=$('.mbtn.on span:last-child');if(a)a.textContent=nm;const h=$('#mTitle');if(h)h.textContent=nm}
+ if(ns==='p'&&path==='note'){const a=$('.ocard.on .nm');if(a)a.textContent=v||'메모 없음'}
+ if(e.type==='change'&&el.dataset.rr&&!el.closest('#panel'))renderTab();
+}
+document.addEventListener('input',onField);document.addEventListener('change',onField);
+document.addEventListener('paste',async e=>{
+ const items=[...((e.clipboardData&&e.clipboardData.items)||[])];const it=items.find(i=>i.kind==='file'&&i.type.startsWith('image/'));
+ const zone=e.target&&e.target.closest&&e.target.closest('[data-paste]');
+ if(!it){if(zone){e.preventDefault();alert('클립보드에 사진이 없습니다. 사진을 복사한 뒤 다시 붙여넣으세요.')}return}
+ const inField=e.target&&e.target.closest&&e.target.closest('input,textarea')&&!zone;
+ const f=it.getAsFile();if(!f)return;
+ if(modal&&modal.type==='outfit'){e.preventDefault();try{draft.photo=await blobToDataURL(f);renderModal()}catch(err){alert('사진을 읽지 못했습니다.')}return}
+ if(modal||inField)return;
+ if(state.tab==='outfit'){e.preventDefault();try{openOutfitEditor(null,await blobToDataURL(f))}catch(err){alert('사진을 읽지 못했습니다.')}}
+ else if(state.tab==='pose'&&state.pose.mode==='person'){e.preventDefault();try{addPoseData(await blobToDataURL(f))}catch(err){alert('사진을 읽지 못했습니다.')}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal){closeModal();renderAll()}});
+
+/* ================= 시작 ================= */
+(async function init(){
+ try{await DB.open();const s=await DB.get('kv','state');state=normalize(s||defaultState());for(const [k,v] of await DB.all('img'))IMG.set(k,v);setSaveState(s?'✓ 이 브라우저에서 불러옴':'✓ 이 브라우저에 저장 준비됨');
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ }catch(e){console.warn(e);DB.db=null;state=defaultState();setSaveState('⚠️ 이 환경에서는 브라우저 저장이 안 됩니다 — JSON으로 백업하세요',true)}
+ renderAll();
+ const cap=[];cap.push('보안 컨텍스트(https/파일): '+(window.isSecureContext?'예':'아니요 — 클립보드 API 제한'));cap.push('사진+텍스트 동시 복사 API: '+(canWriteImage()?'있음 (실제 성공 여부는 복사할 때 확인)':'없음 → 텍스트만 복사'));cap.push('현재 주소: '+location.protocol.replace(':',''));
+ $('#capInfo').textContent=cap.join(' · ');
+})();
+</script>
+</body>
+</html>
